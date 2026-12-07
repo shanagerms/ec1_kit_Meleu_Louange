@@ -6,30 +6,48 @@
 bool montantLigne(std::int64_t quantite, std::int64_t personnes, Montant prixUnitaire,
                   Montant& resultat, std::string& erreur)
 {
-    // TODO : controler dans l'ordre indique, detecter le depassement AVANT de multiplier
-    //        (a * b tient dans un int64_t  <=>  a <= MAX / b, pour a, b > 0), puis calculer.
-    (void)quantite; (void)personnes; (void)prixUnitaire; (void)resultat;
-    erreur = "A FAIRE";
-    return false;
+    if (quantite <= 0) {
+        erreur = "quantite invalide";
+        return false;
+    }
+    if (personnes <= 0) {
+        erreur = "nombre de personnes invalide";
+        return false;
+    }
+    if (prixUnitaire <= 0) {
+        erreur = "prix unitaire invalide";
+        return false;
+    }
+
+    const std::int64_t maximum = std::numeric_limits<std::int64_t>::max();
+    if (quantite > maximum / personnes) {
+        erreur = "depassement de capacite";
+        return false;
+    }
+    const std::int64_t quantiteTotale = quantite * personnes;
+    if (quantiteTotale > maximum / prixUnitaire) {
+        erreur = "depassement de capacite";
+        return false;
+    }
+
+    resultat = quantiteTotale * prixUnitaire;
+    erreur.clear();
+    return true;
 }
 
 Montant appliquerTaux(Montant base, std::int64_t tauxCentiemes)
 {
-    // TODO : base x taux / 10000, arrondi half-up, en entiers (aucun double !).
-    (void)base; (void)tauxCentiemes;
-    return 0;
+    const Montant milliers = base / 10000;
+    const Montant reste = base % 10000;
+    return milliers * tauxCentiemes + (reste * tauxCentiemes + 5000) / 10000;
 }
 
 Montant montantRemise(Montant htBrut, std::int64_t remiseCentiemes)
 {
-    // TODO : reutiliser appliquerTaux.
-    (void)htBrut; (void)remiseCentiemes;
-    return 0;
+    return appliquerTaux(htBrut, remiseCentiemes);
 }
 
 Montant montantTVA(Montant htNet, bool exonere)
 {
-    // TODO : 0 si exonere, sinon appliquerTaux avec TAUX_TVA_CENTIEMES.
-    (void)htNet; (void)exonere;
-    return 0;
+    return exonere ? 0 : appliquerTaux(htNet, TAUX_TVA_CENTIEMES);
 }
