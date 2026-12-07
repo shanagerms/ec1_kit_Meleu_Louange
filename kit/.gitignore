@@ -1,4 +1,5 @@
 bin/
 devis
+devis.exe
 *.o
 *.out.tmp
